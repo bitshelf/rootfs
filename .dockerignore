@@ -1,0 +1,5 @@
+# 构建上下文默认整体排除：镜像里只该出现 Containerfile 声明的东西，
+# .env 里的代理地址、.tools/ 和构建产物都不该有机会被打进镜像层。
+*
+!Containerfile
+!scripts/builder-entrypoint.sh

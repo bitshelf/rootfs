@@ -1,0 +1,22 @@
+# 本地工具链：宿主机与构建容器共用同一份，可由 `just tools` 重建
+/.tools/
+
+# 构建产物。out/ 是约定的产出位置；其余是 mkosi 不配置目录参数时会在仓库根生成的默认目录
+/out/
+/.work/
+/mkosi.cache/
+/mkosi.packages/
+/mkosi.output/
+/mkosi.builddir/
+/mkosi.pkgcache/
+/mkosi.tools/
+# 只放本机挂载和本地配置的目录，按 mkosi 的约定不进仓库
+/mkosi.local/
+
+# Python 字节码缓存
+__pycache__/
+*.pyc
+*.pyo
+
+# 本机参数（代理地址、测试公钥路径），只保留模板 .env.example
+/.env

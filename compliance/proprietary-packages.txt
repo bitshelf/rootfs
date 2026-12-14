@@ -1,0 +1,7 @@
+# 登记已知含厂商专有二进制的包，供 licenses 配方把 proprietary_binary 一栏标成 yes。
+# 一行一个包名，支持 fnmatch 模式（例如 libfoo*）；# 开头是注释。
+# licenses 配方只收集和整理数据，不下合规结论；这里登记的是“含专有二进制”这一事实。
+libmali-valhall-g610
+librknnrt2
+librknnrt-dev
+rkros-accel

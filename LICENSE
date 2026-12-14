@@ -1,0 +1,13 @@
+TODO: Choose and place the repository license text here (for example MIT or Apache-2.0).
+
+This file is a placeholder created during repository bootstrap so the build
+system layout and compliance references have an explicit license target. Please
+confirm the intended license with the repository owner before release or
+public distribution.
+
+Note on Scope:
+- This repository contains declarative build definitions, packaging rules,
+  configuration trees, and helper scripts only.
+- Prebuilt vendor userspace binaries, firmware blobs, and Debian/Ubuntu packages
+  built at image creation time remain under their respective upstream and
+  vendor licenses (see `docs/COMPLIANCE.md` and `out/release/licenses.tsv`).
