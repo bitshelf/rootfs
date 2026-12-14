@@ -1,0 +1,16 @@
+# 运行期与构建期保持一致的包屏蔽策略，防止 apt upgrade 意外引入 snapd/yaru/自动更新。
+Package: snapd firefox thunderbird firefox-* thunderbird-*
+Pin: release *
+Pin-Priority: -1
+
+Package: cloud-init cloud-init-*
+Pin: release *
+Pin-Priority: -1
+
+Package: ubuntu-session ubuntu-settings ubuntu-artwork ubuntu-minimal ubuntu-standard ubuntu-desktop* ubuntu-pro* ubuntu-advantage-tools yaru-*
+Pin: release *
+Pin-Priority: -1
+
+Package: apport apport-* whoopsie ubuntu-report unattended-upgrades update-notifier* update-manager* ubuntu-release-upgrader* gnome-software* yelp* ubuntu-docs gnome-user-docs* libreoffice* aisleriot gnome-mahjongg gnome-mines gnome-sudoku quadrapassel
+Pin: release *
+Pin-Priority: -1

@@ -1,0 +1,8 @@
+enable bsp-ssh-keygen.service
+enable NetworkManager.service
+enable gdm.service
+enable ssh.service
+enable systemd-pstore.service
+enable fstrim.timer
+disable systemd-networkd.service
+disable systemd-networkd-wait-online.service

@@ -1,0 +1,10 @@
+# 构建期 apt 使用的源（只存在于 mkosi 的沙箱里，不进镜像）。
+# 文件名固定为 mkosi.sources：mkosi 发现它已存在就不再按 Mirror= 生成默认源。
+# 之所以不用 Mirror=：mkosi 给非 x86 架构生成源时，把 security pocket 写死成 ports.ubuntu.com，
+# 这样 resolute-security 就绕开了镜像站；这里三个 pocket 一次性指到 TUNA。
+# 组件只开 main 和 universe。签名用构建容器自带的 ubuntu-keyring（APT_CONFIG 指向沙箱的 /etc/apt）
+Types: deb
+URIs: https://mirrors.tuna.tsinghua.edu.cn/ubuntu-ports
+Suites: resolute resolute-updates resolute-security
+Components: main universe
+Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg

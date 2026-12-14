@@ -1,0 +1,4 @@
+# network-manager 在 Ubuntu 26.04 硬依赖 netplan.io；统一交由 NetworkManager 渲染管理，避免配置冲突。
+network:
+  version: 2
+  renderer: NetworkManager

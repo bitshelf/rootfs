@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# /usr/lib/os-release 归 base-files 包管，写入 /etc/os-release 避免升级被覆盖，同时保留 UBUNTU_CODENAME 生态兼容。
+brand="${BRAND_NAME:-PraxOS}"
+rm -f "${BUILDROOT}/etc/os-release"
+cat > "${BUILDROOT}/etc/os-release" <<EOF
+NAME="${brand}"
+PRETTY_NAME="${brand} (Ubuntu 26.04 LTS)"
+ID=praxos
+ID_LIKE="ubuntu debian"
+VERSION_ID="26.04"
+VERSION_CODENAME=resolute
+UBUNTU_CODENAME=resolute
+EOF
+chmod 0644 "${BUILDROOT}/etc/os-release"

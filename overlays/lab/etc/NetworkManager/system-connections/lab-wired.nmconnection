@@ -1,0 +1,10 @@
+[connection]
+id=lab-wired
+type=ethernet
+autoconnect=true
+
+[ipv4]
+method=auto
+
+[ipv6]
+method=auto

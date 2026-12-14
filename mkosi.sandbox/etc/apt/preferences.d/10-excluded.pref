@@ -1,0 +1,25 @@
+# 构建期 apt 钉住不装的包（同步落盘到 mkosi.extra 供运行期生效）。
+# 优先级 -1 等于“任何源里都没有候选版本”：这些包自己装不进来，
+# 而且一旦有包开始硬依赖它们，apt 会解析失败、构建当场报错，不会悄悄把它们带进镜像。
+# 注：network-manager 1.54+ 硬依赖 netplan.io，故不封杀 netplan.io，改用 01-network-manager-all.yaml 接管。
+# gnome-control-center 依赖 whoopsie-preferences，因此只精确封杀 whoopsie 守护进程，不用通配符。
+
+# snap 守护进程与 snap 壳浏览器（firefox、thunderbird 的 deb 只是转 snap 的壳）
+Package: snapd firefox thunderbird firefox-* thunderbird-*
+Pin: release *
+Pin-Priority: -1
+
+# 云初始化：板子不该在启动时被云端数据改写
+Package: cloud-init cloud-init-*
+Pin: release *
+Pin-Priority: -1
+
+# Ubuntu 品牌包：会话、设置、主题、元包、订阅代理
+Package: ubuntu-session ubuntu-settings ubuntu-artwork ubuntu-minimal ubuntu-standard ubuntu-desktop* ubuntu-pro* ubuntu-advantage-tools yaru-*
+Pin: release *
+Pin-Priority: -1
+
+# 商用桌面瘦身：屏蔽自动升级、弹窗更新、帮助文档、崩溃上报抢占 coredump、办公及小游戏
+Package: apport apport-* whoopsie ubuntu-report unattended-upgrades update-notifier* update-manager* ubuntu-release-upgrader* gnome-software* yelp* ubuntu-docs gnome-user-docs* libreoffice* aisleriot gnome-mahjongg gnome-mines gnome-sudoku quadrapassel
+Pin: release *
+Pin-Priority: -1

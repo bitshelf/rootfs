@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+mkdir -p "${BUILDROOT}/var/lib/overlay-root"
+chmod 0755 "${BUILDROOT}/var/lib/overlay-root"
+
+if [ -d "${BUILDROOT}/etc/NetworkManager/system-connections" ]; then
+    find "${BUILDROOT}/etc/NetworkManager/system-connections" -maxdepth 1 -type f -name '*.nmconnection' \
+        -exec chown 0:0 {} + -exec chmod 0600 {} +
+fi
+
+if [ -d "${BUILDROOT}/root/.ssh" ]; then
+    chown -R 0:0 "${BUILDROOT}/root/.ssh"
+    chmod 0700 "${BUILDROOT}/root/.ssh"
+    if [ -f "${BUILDROOT}/root/.ssh/authorized_keys" ]; then
+        chmod 0600 "${BUILDROOT}/root/.ssh/authorized_keys"
+    fi
+fi

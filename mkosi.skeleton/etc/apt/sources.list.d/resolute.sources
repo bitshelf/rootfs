@@ -1,0 +1,9 @@
+# 镜像里 apt 用的源。放在 skeleton 里是为了赶在 mkosi 替镜像生成默认源之前：
+# mkosi 装 apt 时发现同名文件已存在就不再生成，否则它会写一个指向 ports.ubuntu.com 的（还带 deb-src）。
+# 与构建期的源（mkosi.sandbox/etc/apt/sources.list.d/mkosi.sources）保持同一镜像站、同样的 main + universe；
+# 版本号 resolute 与 mkosi.conf 的 Release= 对应，升级发行版时两处一起改
+Types: deb
+URIs: https://mirrors.tuna.tsinghua.edu.cn/ubuntu-ports
+Suites: resolute resolute-updates resolute-security
+Components: main universe
+Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
