@@ -1,0 +1,10 @@
+Package: librknnrt-dev
+Version: @VERSION@
+Architecture: arm64
+Maintainer: rootfs builders <rootfs@localhost>
+Section: libdevel
+Priority: optional
+Depends: librknnrt2 (= @VERSION@)
+Homepage: https://github.com/airockchip/rknn-toolkit2
+Description: RKNN Runtime 的开发文件（头文件与 pkg-config）
+ 头文件原样取自 SDK，是 Rockchip 声明为专有的材料，见包内的 copyright。

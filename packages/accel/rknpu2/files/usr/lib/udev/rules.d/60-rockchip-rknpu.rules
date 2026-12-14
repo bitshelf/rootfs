@@ -1,0 +1,4 @@
+# NPU 以 DRM 设备的形式出现（驱动名 rknpu）：render 节点归 render 组，坐在本机前的用户经 uaccess 获得访问权。
+# 运行库除了 render 节点还会打开同一设备的 card 节点，所以普通账户需要同时在 render 和 video 组里。
+SUBSYSTEM=="drm", KERNEL=="renderD*", DRIVERS=="rknpu", GROUP="render", MODE="0660", TAG+="uaccess"
+KERNEL=="rknpu", GROUP="render", MODE="0660", TAG+="uaccess"

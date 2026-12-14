@@ -1,0 +1,2 @@
+# libmali 的 GBM 后端通过 dma-buf heap 分配显存；桌面会话和无头服务都要能打开这些节点（权限沿用 SDK 的 Ubuntu 打包）。
+SUBSYSTEM=="dma_heap", MODE="0666"

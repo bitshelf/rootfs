@@ -1,0 +1,2 @@
+# RGA 给桌面账户用：video 组可读写；坐在本机前的用户经 uaccess 自动获得访问权，不必手动入组。
+SUBSYSTEM=="misc", KERNEL=="rga", GROUP="video", MODE="0660", TAG+="uaccess"

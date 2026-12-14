@@ -1,0 +1,11 @@
+Package: librga2
+Version: @VERSION@
+Architecture: arm64
+Maintainer: rootfs builders <rootfs@localhost>
+Section: libs
+Priority: optional
+Depends: @SHLIBS_DEPS@
+Homepage: https://github.com/rockchip-linux/linux-rga
+Description: Rockchip RGA 二维加速器的用户态接口库（im2d API）
+ 从 SDK 源码 external/linux-rga 用 SDK 自带的 aarch64 交叉工具链编译。
+ 版本号里的 sdk 后缀是源码的 git 提交。

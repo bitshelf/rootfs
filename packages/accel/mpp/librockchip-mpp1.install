@@ -1,0 +1,4 @@
+usr/lib/aarch64-linux-gnu/librockchip_mpp.so.1
+usr/lib/aarch64-linux-gnu/librockchip_mpp.so.*
+usr/lib/udev/rules.d/99-rockchip-mpp.rules
+usr/share/doc/librockchip-mpp1/copyright

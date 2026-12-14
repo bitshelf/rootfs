@@ -1,0 +1,2 @@
+# MPP 被系统服务（无头运行）和桌面进程共用，两边都要能打开它；权限沿用 SDK 的 Ubuntu 打包。
+KERNEL=="mpp_service", MODE="0666"

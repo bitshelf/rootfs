@@ -1,0 +1,10 @@
+Package: libv4l-rkmpp1
+Version: @VERSION@
+Architecture: arm64
+Maintainer: rootfs builders <rootfs@localhost>
+Section: video
+Priority: optional
+Depends: @SHLIBS_DEPS@, libv4l-0t64
+Homepage: https://github.com/JeffyCN/libv4l-rkmpp
+Description: libv4l2 插件（将 V4L2 编解码请求桥接到 Rockchip MPP）
+ 从 SDK 源码归档编译，为 Chromium 和上层 V4L2 应用提供硬件视频编解码插件。

@@ -1,0 +1,18 @@
+Package: libmali-valhall-g610
+Version: @VERSION@
+Architecture: arm64
+Maintainer: rootfs builders <rootfs@localhost>
+Section: libs
+Priority: optional
+Depends: libc6 (>= 2.28), libdrm2 (>= 2.4.60), libgcc-s1, libstdc++6 (>= 4.1.1)
+Conflicts: libmali
+Replaces: libmali
+Provides: libmali
+Homepage: https://github.com/rockchip-linux/libmali
+Description: ARM Mali 图形驱动的用户态库（Valhall G610，rk3588 的 GPU）
+ 含 GBM、EGL、GLES、OpenCL、Vulkan；X11 与 Wayland 的支持在运行时按需加载。
+ ARM 以二进制形式提供，这里只是把 SDK 里打好的厂商 deb 换了个包名和依赖声明，
+ 没有编译也没有改动库本身；版本号里的 sdk 后缀是那份厂商 deb 的 sha256 前 12 位。
+ 与 Mesa 共存：顶替 libgbm、libEGL、libGLESv2 的那几个小包装库装在私有目录
+ /usr/lib/aarch64-linux-gnu/mali，由 /etc/ld.so.conf.d/00-aarch64-mali.conf 排在
+ 查找顺序最前面。本包不覆盖 Mesa 的任何文件，所以 apt 升级 Mesa 之后依然生效。

@@ -1,0 +1,10 @@
+Package: librga-dev
+Version: @VERSION@
+Architecture: arm64
+Maintainer: rootfs builders <rootfs@localhost>
+Section: libdevel
+Priority: optional
+Depends: librga2 (= @VERSION@)
+Homepage: https://github.com/rockchip-linux/linux-rga
+Description: Rockchip RGA 的开发文件（头文件、pkg-config、静态库）
+ 与 librga2 来自同一次编译。

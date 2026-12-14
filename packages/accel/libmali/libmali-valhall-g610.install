@@ -1,0 +1,14 @@
+etc/OpenCL/vendors/mali.icd
+etc/ld.so.conf.d/00-aarch64-mali.conf
+etc/profile.d/mali-priority.sh
+usr/lib/aarch64-linux-gnu/libVkLayer_window_system_integration.so
+usr/lib/aarch64-linux-gnu/libmali-hook-injector.a
+usr/lib/aarch64-linux-gnu/libmali-hook.so*
+usr/lib/aarch64-linux-gnu/libmali-valhall-g610-*.so
+usr/lib/aarch64-linux-gnu/libmali.so*
+usr/lib/aarch64-linux-gnu/mali
+usr/lib/aarch64-linux-gnu/pkgconfig/mali.pc
+usr/lib/udev/rules.d/60-rockchip-dma-heap.rules
+usr/share/doc/libmali-valhall-g610/copyright
+usr/share/vulkan/icd.d/mali.json
+usr/share/vulkan/implicit_layer.d/VkLayer_window_system_integration.json

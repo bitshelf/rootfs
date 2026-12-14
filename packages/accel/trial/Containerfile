@@ -1,0 +1,23 @@
+# 试装环境：arm64 的 Ubuntu 26.04 加 GNOME 核心依赖。只在宿主机上由 check-accel 构建和运行。
+# 镜像里只有发行版的包，加速包在一次性容器里现装，所以换了一批 deb 不用重建这个镜像。
+#
+# 试装要验证的是“apt 升级 Mesa 之后 libmali 仍然优先”，所以镜像里的 Mesa 被有意降回发行 pocket 的旧版本，
+# 留下一个真实的升级台阶；给 Mesa 打优先级的文件留在镜像里，试装脚本删掉它再升级。
+ARG BASE=docker.m.daocloud.io/library/ubuntu:26.04
+FROM ${BASE}
+ARG MIRROR=http://mirrors.tuna.tsinghua.edu.cn/ubuntu-ports
+ARG GNOME=gnome-core
+
+# 容器里没有 init：让 invoke-rc.d 拒绝启动服务，否则 GNOME 相关包的 postinst 会去拉起 systemd 单元而失败。
+# 优先级要给到 1000 以上，apt 才肯把已经装上的包换成更旧的版本。
+RUN printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d && chmod 755 /usr/sbin/policy-rc.d \
+    && sed -i -E "s|https?://ports\.ubuntu\.com/ubuntu-ports/?|${MIRROR}/|g; s|https?://archive\.ubuntu\.com/ubuntu/?|${MIRROR}/|g; s|https?://security\.ubuntu\.com/ubuntu/?|${MIRROR}/|g" \
+        /etc/apt/sources.list.d/ubuntu.sources \
+    && apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends $GNOME \
+    && suite="$(. /etc/os-release && echo "$VERSION_CODENAME")" \
+    && printf 'Explanation: 试装用：Mesa 取发行 pocket 的旧版本，给 check.sh 留一次真实升级\nPackage: libgbm* libegl-mesa0 libgl*-mesa* libglapi-mesa mesa-*\nPin: release o=Ubuntu,a=%s\nPin-Priority: 1005\n' "$suite" \
+        > /etc/apt/preferences.d/99-trial-mesa-from-release \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y --allow-downgrades \
+        $(dpkg-query -W -f='${binary:Package} ${source:Package}\n' | awk '$2 == "mesa" {print $1}') \
+    && rm -rf /var/lib/apt/lists/*

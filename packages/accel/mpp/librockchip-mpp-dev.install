@@ -1,0 +1,5 @@
+usr/include/rockchip
+usr/lib/aarch64-linux-gnu/librockchip_mpp.so
+usr/lib/aarch64-linux-gnu/librockchip_mpp.a
+usr/lib/aarch64-linux-gnu/pkgconfig/rockchip_mpp.pc
+usr/share/doc/librockchip-mpp-dev/copyright

@@ -1,0 +1,8 @@
+libmali-hook 1 libmali-valhall-g610
+libmali 1 libmali-valhall-g610
+libEGL 1 libmali-valhall-g610
+libGLESv1_CM 1 libmali-valhall-g610
+libGLESv2 2 libmali-valhall-g610
+libMaliOpenCL 1 libmali-valhall-g610
+libMaliVulkan 1 libmali-valhall-g610
+libgbm 1 libmali-valhall-g610

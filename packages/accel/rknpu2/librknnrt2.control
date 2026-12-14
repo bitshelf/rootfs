@@ -1,0 +1,12 @@
+Package: librknnrt2
+Version: @VERSION@
+Architecture: arm64
+Maintainer: rootfs builders <rootfs@localhost>
+Section: libs
+Priority: optional
+Depends: @SHLIBS_DEPS@
+Provides: librknnrt
+Homepage: https://github.com/airockchip/rknn-toolkit2
+Description: Rockchip NPU 的神经网络运行库（RKNN Runtime）
+ Rockchip 以二进制形式提供，这里只是从 SDK 搬进包里，没有编译也没有改动库本身；
+ 版本号里的 sdk 后缀是 librknnrt.so 的 sha256 前 12 位。

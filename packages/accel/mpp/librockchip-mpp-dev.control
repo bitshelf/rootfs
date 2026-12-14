@@ -1,0 +1,10 @@
+Package: librockchip-mpp-dev
+Version: @VERSION@
+Architecture: arm64
+Maintainer: rootfs builders <rootfs@localhost>
+Section: libdevel
+Priority: optional
+Depends: librockchip-mpp1 (= @VERSION@)
+Homepage: https://github.com/rockchip-linux/mpp
+Description: Rockchip MPP 的开发文件（头文件、pkg-config、静态库）
+ 与 librockchip-mpp1 来自同一次编译。

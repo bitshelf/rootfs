@@ -1,0 +1,39 @@
+{
+  "note": "由 `just check-accel` 在宿主机上试装后写入。构建容器里没有 docker，那里的 check-accel 只拿这份记录和当前 deb 的指纹比对；文件清单或依赖关系变了，记录就对不上，需要重新试装。",
+  "written": "2026-12-14T16:56:13+00:00",
+  "trial": {
+    "os": "Ubuntu 26.04.1 LTS",
+    "packages": "libmali-valhall-g610,librga-dev,librga2,librknnrt-dev,librknnrt2,librockchip-mpp-dev,librockchip-mpp1,libv4l-rkmpp1",
+    "mesa_before": "libegl-mesa0:arm64=26.0.3-1ubuntu1;libgbm1:arm64=26.0.3-1ubuntu1;libgl1-mesa-dri:arm64=26.0.3-1ubuntu1;libglx-mesa0:arm64=26.0.3-1ubuntu1;mesa-libgallium:arm64=26.0.3-1ubuntu1",
+    "mesa_after": "libegl-mesa0:arm64=26.2.4-1ubuntu1~26.04.1;libgbm1:arm64=26.2.4-1ubuntu1~26.04.1;libgl1-mesa-dri:arm64=26.2.4-1ubuntu1~26.04.1;libglx-mesa0:arm64=26.2.4-1ubuntu1~26.04.1;mesa-libgallium:arm64=26.2.4-1ubuntu1~26.04.1",
+    "mesa_upgraded": "1",
+    "shared_files": "0",
+    "resolve": "/usr/lib/aarch64-linux-gnu/mali/libGLESv2.so.2,/usr/lib/aarch64-linux-gnu/mali/libgbm.so.1,/usr/lib/aarch64-linux-gnu/mali/libEGL.so.1"
+  },
+  "packages": {
+    "libmali-valhall-g610": {
+      "digest": "4ad912955219ada718956bb7484dd2903f552857ba6e6dd8785e4776c8ff6c07"
+    },
+    "libv4l-rkmpp1": {
+      "digest": "39b220da848999e8087e9b287e360265d27f2375f297e561d3c7c323e8c66401"
+    },
+    "librockchip-mpp-dev": {
+      "digest": "0c7c7acb0b0ed0c7eb127af3572573d32e2ee85d8a91dbeb247ddd6ea5029705"
+    },
+    "librockchip-mpp1": {
+      "digest": "92d934eda27d0f2a6b51b4f63df6eae1816fed1c805eacf7ef807671a9396d3e"
+    },
+    "librga-dev": {
+      "digest": "46314143e38cbad60cc047000d9bdc43756708ff2103ccb5bf60644fd832381b"
+    },
+    "librga2": {
+      "digest": "bf5afd38fb644cfcf305de16cd01734593225240bc21298158c587d7efffd62d"
+    },
+    "librknnrt-dev": {
+      "digest": "fb8fdd54ad67f174f0641b8ea1a7b1ded2059f671bcfd8e29844c7359aa654e5"
+    },
+    "librknnrt2": {
+      "digest": "e9c9dd63d68a41274b9efadbd9979746c6a0edcb168184ef2fc9834d428925d5"
+    }
+  }
+}

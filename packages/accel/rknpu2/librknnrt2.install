@@ -1,0 +1,4 @@
+usr/lib/librknnrt.so
+usr/lib/aarch64-linux-gnu/librknnrt.so
+usr/lib/udev/rules.d/60-rockchip-rknpu.rules
+usr/share/doc/librknnrt2/copyright

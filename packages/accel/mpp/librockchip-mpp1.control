@@ -1,0 +1,11 @@
+Package: librockchip-mpp1
+Version: @VERSION@
+Architecture: arm64
+Maintainer: rootfs builders <rootfs@localhost>
+Section: libs
+Priority: optional
+Depends: @SHLIBS_DEPS@
+Homepage: https://github.com/rockchip-linux/mpp
+Description: Rockchip 媒体处理平台 MPP（视频编解码的用户态接口库）
+ 从 SDK 源码 external/mpp 用 SDK 自带的 aarch64 交叉工具链编译。
+ 版本号里的 sdk 后缀是源码的 git 提交。

@@ -1,0 +1,5 @@
+usr/include/rga
+usr/lib/aarch64-linux-gnu/librga.so
+usr/lib/aarch64-linux-gnu/librga.a
+usr/lib/aarch64-linux-gnu/pkgconfig/librga.pc
+usr/share/doc/librga-dev/copyright

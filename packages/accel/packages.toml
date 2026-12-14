@@ -1,0 +1,96 @@
+# 加速包清单：每个组件从 SDK 的哪里来、怎么变成 deb。由 packages/accel/accel.py 读取。
+# 路径都相对 SDK 根目录（$SDK_ROOT），换一个 SDK 只改 SDK_ROOT。
+#
+# kind 说明东西从哪来，分两类：
+#   source  SDK 里有源码：从 $SDK_ROOT/<sdk> 用 SDK 自带的 aarch64 工具链交叉编译，产物按上游的安装规则落盘。
+#   binary  SDK 里只有二进制：按 files 的对应关系原样搬进包，不编译、不改内容。
+#
+# 版本号统一写成“<上游版本>+sdk<来源指纹>”：source 的指纹是源码的 git 提交（工作树有未提交改动时加 ~dirty），
+# binary 的指纹是那个二进制文件的 sha256 前 12 位。不用翻构建日志就知道包对应 SDK 的哪一份东西。
+#
+# 每个组件目录里的 <包名>.control、<包名>.install 是 Debian 的打包数据：
+#   control 里的 @VERSION@、@UPSTREAM@、@SHLIBS_DEPS@ 在打包时替换（后者是按 ELF 依赖推出的 Depends）；
+#   install 每行一个暂存区里的路径或通配符，列到的文件才进包；
+#   files/ 下的文件先原样叠到暂存区（udev 规则、pkg-config 这类仓库自己写的配置）；
+#   copyright 指向 SDK 里的文件时原样使用，指向仓库里的模板时把 @SDK:<路径>@ 换成那个 SDK 文件的声明原文。
+
+[[component]]
+name = "rga"
+kind = "source"
+sdk = "external/linux-rga"
+build = "meson"
+version = "debian/changelog"        # 上游版本：组件目录里这个文件的第一行
+copyright = "external/linux-rga/debian/copyright"   # /usr/share/doc/<包>/copyright 原样取自 SDK 里的这个文件
+
+[component.options]                 # 固定写死的编译选项
+setup = ["--buildtype=release", "-Dlibdrm=true"]
+cflags = ["-O2", "-fstack-protector-strong", "-D_FORTIFY_SOURCE=3"]
+ldflags = ["-Wl,-z,relro", "-Wl,-z,now"]
+
+[[component]]
+name = "mpp"
+kind = "source"
+sdk = "external/mpp"
+build = "cmake"
+version = "debian/changelog"
+copyright = "external/mpp/debian/copyright"
+
+[component.options]
+# 不编译测试与演示程序：它们不在打包范围里，镜像也用不到。
+setup = ["-DCMAKE_BUILD_TYPE=Release", "-DBUILD_TEST=OFF"]
+cflags = ["-O2", "-fstack-protector-strong", "-D_FORTIFY_SOURCE=3"]
+ldflags = ["-Wl,-z,relro", "-Wl,-z,now"]
+
+[[component]]
+name = "libmali"
+kind = "binary"
+# SDK 给 rk3588 打好的厂商 deb（含完整变体：GBM + EGL/GLES + OpenCL + Vulkan，X11 与 Wayland 靠运行时 dlopen）。
+sdk = "debian/packages/arm64/libmali/libmali-valhall-g610-*_arm64.deb"
+unpack = true                       # 来源本身是 deb：解开后整棵树当暂存区，再按各包的 .install 挑文件
+version = "deb"                     # 上游版本取 deb 自己的 Version 字段
+copyright = "from-deb"              # 版权文件也取 deb 自带的那份：它和库本身出自同一次打包
+# 这个包只对应 GPU 型号 valhall-g610；SDK 的芯片（output/final.env 的 RK_CHIP）对不上就直接报错，
+# 免得换一个 SDK 后悄悄打出一个驱动不了那块板子的包。
+gpu = "valhall-g610"
+
+[[component]]
+name = "rknpu2"
+kind = "binary"
+# RKNN 运行库只有二进制；头文件与它在同一棵 SDK 目录下。
+sdk = "external/rknpu2/runtime/Linux/librknn_api/aarch64/librknnrt.so"
+version = "binary"                  # 上游版本取库里的版本串（librknnrt version: x.y.z）
+copyright = "copyright.in"          # 仓库里的模板；@SDK:<SDK 里的路径>@ 换成那个文件的声明原文
+
+[[component.files]]                 # SDK 里的文件 → 暂存区里的路径；mode 缺省 0644
+src = "external/rknpu2/runtime/Linux/librknn_api/aarch64/librknnrt.so"
+dst = "usr/lib/aarch64-linux-gnu/librknnrt.so"
+mode = "0755"
+
+[[component.files]]
+src = "external/rknpu2/runtime/Linux/librknn_api/include/rknn_api.h"
+dst = "usr/include/rknn_api.h"
+
+[[component.files]]
+src = "external/rknpu2/runtime/Linux/librknn_api/include/rknn_custom_op.h"
+dst = "usr/include/rknn_custom_op.h"
+
+[[component.files]]
+src = "external/rknpu2/runtime/Linux/librknn_api/include/rknn_matmul_api.h"
+dst = "usr/include/rknn_matmul_api.h"
+
+[[component.links]]                 # 暂存区里的符号链接：path → target
+# 库的 SONAME 就是不带版本号的 librknnrt.so，厂商的示例都按 /usr/lib 下的这个名字链接和加载。
+path = "usr/lib/librknnrt.so"
+target = "aarch64-linux-gnu/librknnrt.so"
+
+[[component]]
+name = "libv4l-rkmpp"
+kind = "source"
+sdk = "buildroot/archives/libv4l-rkmpp-*.tar.gz"
+build = "cc-plugin"
+version = "debian/changelog"
+copyright = "debian/copyright"
+
+[component.options]
+cflags = ["-O2", "-fPIC", "-shared", "-fstack-protector-strong", "-D_FORTIFY_SOURCE=3"]
+ldflags = ["-Wl,-z,relro", "-Wl,-z,now"]
