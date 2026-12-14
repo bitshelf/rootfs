@@ -1,0 +1,14 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: rkros
+Source: Rockchip Robot SDK (robot/rkros)
+
+Files: src/common/* src/msgs/* src/hw-accel/rkros_image_proc/* src/hw-accel/rkros_npu2_utils/*
+Copyright: Rockchip Electronics Co., Ltd.
+License: Apache-2.0
+ On Debian systems, the complete text of the Apache License version 2.0
+ can be found in "/usr/share/common-licenses/Apache-2.0".
+
+Files: src/hw-accel/rkros_npu2/* src/hw-accel/rkros_opencv/* src/hw-accel/rkros_pcl/* src/hw-accel/rkros_rockit/*
+Copyright: Rockchip Electronics Co., Ltd.
+License: PROPRIETARY
+@VENDOR_LICENSE@

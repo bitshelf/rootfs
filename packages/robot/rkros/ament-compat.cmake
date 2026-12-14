@@ -1,0 +1,38 @@
+# Compatibility shim for ROS 2 Lyrical, which removed ament_target_dependencies(),
+# and GCC 14/15 which promoted legacy C pointer/int warnings to hard errors.
+# Injected via -DCMAKE_PROJECT_INCLUDE=/ws/ament-compat.cmake when compiling rkros.
+if(NOT COMMAND ament_target_dependencies)
+  function(ament_target_dependencies target)
+    if(NOT TARGET "${target}")
+      message(FATAL_ERROR "ament_target_dependencies() first argument must be a valid target: ${target}")
+    endif()
+    set(_pkgs ${ARGN})
+    list(REMOVE_ITEM _pkgs PUBLIC SYSTEM INTERFACE PRIVATE)
+    foreach(_pkg IN LISTS _pkgs)
+      set(_linked FALSE)
+      if(DEFINED ${_pkg}_TARGETS AND NOT "${${_pkg}_TARGETS}" STREQUAL "")
+        target_link_libraries("${target}" ${${_pkg}_TARGETS})
+        set(_linked TRUE)
+      elseif(TARGET "${_pkg}::${_pkg}")
+        target_link_libraries("${target}" "${_pkg}::${_pkg}")
+        set(_linked TRUE)
+      endif()
+      if(NOT _linked AND DEFINED ${_pkg}_LIBRARIES AND NOT "${${_pkg}_LIBRARIES}" STREQUAL "")
+        target_link_libraries("${target}" ${${_pkg}_LIBRARIES})
+      endif()
+      if(DEFINED ${_pkg}_INCLUDE_DIRS AND NOT "${${_pkg}_INCLUDE_DIRS}" STREQUAL "")
+        target_include_directories("${target}" PUBLIC ${${_pkg}_INCLUDE_DIRS})
+      endif()
+      if(DEFINED ${_pkg}_DEFINITIONS AND NOT "${${_pkg}_DEFINITIONS}" STREQUAL "")
+        target_compile_definitions("${target}" PUBLIC ${${_pkg}_DEFINITIONS})
+      endif()
+    endforeach()
+  endfunction()
+endif()
+
+# GCC 14/15 promoted legacy C pointer/int conversion warnings to hard errors;
+# append to CMAKE_C_FLAGS (not COMPILE_OPTIONS, which rkros_npu2_utils resets).
+if(NOT _RKROS_C_FLAGS_PATCHED)
+  set(_RKROS_C_FLAGS_PATCHED TRUE)
+  string(APPEND CMAKE_C_FLAGS " -Wno-error=incompatible-pointer-types -Wno-error=int-conversion")
+endif()

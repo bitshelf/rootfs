@@ -1,0 +1,28 @@
+name: rkros-accel
+arch: arm64
+platform: linux
+version: "@VERSION@"
+section: libs
+priority: optional
+maintainer: "rootfs builders <rootfs@localhost>"
+description: "Rockchip ROS 2 hardware acceleration packages (common, msgs, RGA/NPU2/OpenCV/Rockit)"
+depends:
+  - bsp-ros2
+  - ros-lyrical-sensor-msgs
+  - librockchip-mpp1
+  - librga2
+  - librknnrt2
+  - libmali-valhall-g610
+  - libdrm2
+  - libsndfile1
+  - libturbojpeg0
+  - libasound2t64
+  - libopencv-core410
+  - libopencv-imgproc410
+contents:
+  - src: "@STAGE@/opt/rkros"
+    dst: /opt/rkros
+    type: tree
+  - src: "@STAGE@/copyright"
+    dst: /usr/share/doc/rkros-accel/copyright
+    file_info: { mode: 0644 }

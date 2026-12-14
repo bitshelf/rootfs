@@ -1,0 +1,24 @@
+ARG BASE=docker.m.daocloud.io/library/ubuntu:26.04
+FROM ${BASE}
+ARG MIRROR=http://mirrors.tuna.tsinghua.edu.cn/ubuntu-ports
+ARG ROS_MIRROR=https://mirrors.tuna.tsinghua.edu.cn/ros2/ubuntu
+
+ENV DEBIAN_FRONTEND=noninteractive
+COPY ros2.gpg /etc/apt/keyrings/ros2.gpg
+
+RUN printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d && chmod 755 /usr/sbin/policy-rc.d \
+    && sed -i -E "s|https?://ports\.ubuntu\.com/ubuntu-ports/?|${MIRROR}/|g; s|https?://archive\.ubuntu\.com/ubuntu/?|${MIRROR}/|g; s|https?://security\.ubuntu\.com/ubuntu/?|${MIRROR}/|g" \
+        /etc/apt/sources.list.d/ubuntu.sources \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates \
+    && printf 'Types: deb\nURIs: %s\nSuites: resolute\nComponents: main\nArchitectures: arm64\nSigned-By: /etc/apt/keyrings/ros2.gpg\n' \
+        "${ROS_MIRROR}" > /etc/apt/sources.list.d/ros2.sources \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends \
+        build-essential cmake pkg-config git python3 \
+        ros-lyrical-ros-base \
+        ros-lyrical-sensor-msgs \
+        ros-lyrical-launch-testing-ament-cmake \
+        python3-colcon-common-extensions \
+        libopencv-dev libdrm-dev libsndfile1-dev libstb-dev libturbojpeg0-dev \
+    && rm -rf /var/lib/apt/lists/*

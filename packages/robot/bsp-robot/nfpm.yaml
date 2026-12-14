@@ -1,0 +1,20 @@
+name: bsp-robot
+arch: all
+platform: linux
+version: "1.0.0"
+section: metapackages
+priority: optional
+maintainer: "rootfs builders <rootfs@localhost>"
+description: "Robot OS feature bundle (ROS 2 Lyrical + Rockchip rkros hardware acceleration)"
+depends:
+  - bsp-ros2
+  - rkros-accel
+  - libmali-valhall-g610
+  - librockchip-mpp1
+  - librga2
+  - librknnrt2
+  - libv4l-rkmpp1
+contents:
+  - src: "@REPO@/packages/robot/bsp-ros2/copyright"
+    dst: /usr/share/doc/bsp-robot/copyright
+    file_info: { mode: 0644 }
