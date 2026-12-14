@@ -1,0 +1,18 @@
+# rk3588 的 extlinux 覆盖套件。just extlinux-kit 把它渲染到 out/extlinux/boot/extlinux/extlinux.conf，
+# @…@ 换成构建时的事实（内核版本、DTB 路径、完整命令行）。
+#
+# 路径都从 /boot/ 起写：这版 U-Boot 的 extlinux 实现把文件路径按分区根解析，
+# 不会因为“只在 /boot/ 前缀下找配置”而自动加上子目录（板上试过写 /Image 会漏掉上层）。
+# 默认启动走的是 boot 分区里的 FIT；只有 userdata 分区上出现本文件时 U-Boot 才用它。
+
+default rk3588
+menu title rk3588 (extlinux kit)
+prompt 0
+timeout 10
+
+label rk3588
+    menu label Linux @KERNEL_RELEASE@
+    linux /boot/Image
+    fdt /boot/dtb/@DTB_PATH@
+    initrd /boot/initrd.img-@KERNEL_RELEASE@
+    append @CMDLINE@

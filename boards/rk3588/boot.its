@@ -1,0 +1,88 @@
+/*
+ * rk3588 启动分区里的 FIT：fdt、kernel、ramdisk、resource 四个节点。
+ * 节点属性对照 SDK 芯片目录下的 boot.its（fdt、kernel、resource）和 boot4recovery.its（ramdisk）。
+ * 打包命令与 SDK 的 mk-fitimage.sh 相同：mkimage -f <渲染后的本文件> -E -p 0x800 <输出>。
+ *
+ * load = <0xffffff0x> 是占位地址，U-Boot 启动时自己挑地址。
+ * fdt 和 resource 里的 rk-kernel.dtb 是同一份 DTB 副本：本 SDK 的 U-Boot 开着
+ * CONFIG_ROCKCHIP_RESOURCE_IMAGE，交给内核的设备树取自 resource 节点里的 rk-kernel.dtb，
+ * 不是 fdt 节点；两个节点放同一份，哪条路径生效命令行都一致。
+ *
+ * @…@ 是占位符，just bootimg 渲染时换成构建产物的绝对路径。
+ */
+
+/dts-v1/;
+/ {
+	description = "U-Boot FIT source file for arm";
+
+	images {
+		fdt {
+			data = /incbin/("@KERNEL_DTB@");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			load = <0xffffff00>;
+
+			hash {
+				algo = "sha256";
+			};
+		};
+
+		kernel {
+			data = /incbin/("@KERNEL_IMG@");
+			type = "kernel";
+			arch = "arm64";
+			os = "linux";
+			compression = "none";
+			entry = <0xffffff01>;
+			load = <0xffffff01>;
+
+			hash {
+				algo = "sha256";
+			};
+		};
+
+		ramdisk {
+			data = /incbin/("@RAMDISK_IMG@");
+			type = "ramdisk";
+			arch = "arm64";
+			os = "linux";
+			compression = "none";
+			load = <0xffffff02>;
+
+			hash {
+				algo = "sha256";
+			};
+		};
+
+		resource {
+			data = /incbin/("@RESOURCE_IMG@");
+			type = "multi";
+			arch = "arm64";
+			compression = "none";
+
+			hash {
+				algo = "sha256";
+			};
+		};
+	};
+
+	configurations {
+		default = "conf";
+
+		conf {
+			rollback-index = <0x00>;
+			fdt = "fdt";
+			kernel = "kernel";
+			ramdisk = "ramdisk";
+			multi = "resource";
+
+			signature {
+				algo = "sha256,rsa2048";
+				padding = "pss";
+				key-name-hint = "dev";
+				sign-images = "fdt", "kernel", "ramdisk", "multi";
+			};
+		};
+	};
+};

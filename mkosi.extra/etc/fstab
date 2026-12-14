@@ -1,0 +1,4 @@
+# 整根 overlay 已在 initramfs 组装完成并切换到读写，这里严禁写 / 的条目。
+# 将 overlay 上层所在的 userdata 分区根暴露到 /var/lib/overlay-root，供 extlinux 覆盖与诊断使用。
+/run/overlayfs-backing  /var/lib/overlay-root  none  bind,nofail  0  0
+tmpfs                   /dev/shm               tmpfs defaults,size=512M  0  0

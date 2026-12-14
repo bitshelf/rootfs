@@ -1,0 +1,27 @@
+name: linux-image-rk3588
+arch: arm64
+platform: linux
+version: "@KVER_DEB@"
+section: kernel
+priority: optional
+maintainer: "rootfs builders <rootfs@localhost>"
+description: "Rockchip RK3588 Linux kernel image and builtin metadata (@KVER@)"
+contents:
+  - src: "@KERNEL_IMG@"
+    dst: "/boot/vmlinuz-@KVER@"
+    file_info: { mode: 0644 }
+  - src: "@KERNEL_CFG@"
+    dst: "/boot/config-@KVER@"
+    file_info: { mode: 0644 }
+  - src: "@STAGE_DIR@/modules.builtin"
+    dst: "/usr/lib/modules/@KVER@/modules.builtin"
+    file_info: { mode: 0644 }
+  - src: "@STAGE_DIR@/modules.builtin.modinfo"
+    dst: "/usr/lib/modules/@KVER@/modules.builtin.modinfo"
+    file_info: { mode: 0644 }
+  - src: "@STAGE_DIR@/modules.dep"
+    dst: "/usr/lib/modules/@KVER@/modules.dep"
+    file_info: { mode: 0644 }
+  - src: "@STAGE_DIR@/copyright"
+    dst: "/usr/share/doc/linux-image-rk3588/copyright"
+    file_info: { mode: 0644 }
