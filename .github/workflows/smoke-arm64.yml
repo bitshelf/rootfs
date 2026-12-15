@@ -111,7 +111,7 @@ jobs:
       - name: Pack deterministic LZ4 EROFS image
         run: |
           set -euo pipefail
-          mkfs.erofs --tar=f -zlz4 -T 0 out/release/rootfs.img out/image/rootfs.tar
+          mkfs.erofs --tar=f -zlz4 -T 0 -U 11111111-2222-3333-4444-555555555555 out/release/rootfs.img out/image/rootfs.tar
 
       - name: Run EROFS, compliance, and systemd-nspawn boot checks
         run: |

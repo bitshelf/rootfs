@@ -51,11 +51,16 @@ shadow_ug="$(stat_erofs_uid_gid /etc/shadow)"
 grep -Eq 'Uid:\s*0\s+Gid:\s*[1-9][0-9]*' <<<"$shadow_ug" || fail "/etc/shadow 属主异常：$shadow_ug"
 
 img_sha="$(sha256sum "$IMG_PATH" | cut -d' ' -f1)"
-mkfs.erofs --tar=f -zlz4 -T 0 "$WORK/repro.img" "$TAR_PATH" >/dev/null
+img_uuid="$(dump.erofs "$IMG_PATH" | sed -n 's/^Filesystem UUID:[[:space:]]*//p' | head -n1)"
+repro_args=(--tar=f -zlz4 -T 0)
+if [ -n "$img_uuid" ]; then
+    repro_args+=(-U "$img_uuid")
+fi
+mkfs.erofs "${repro_args[@]}" "$WORK/repro.img" "$TAR_PATH" >/dev/null
 repro_sha="$(sha256sum "$WORK/repro.img" | cut -d' ' -f1)"
 [ "$img_sha" = "$repro_sha" ] || fail "EROFS 非确定性构建：$img_sha != $repro_sha"
 rm -f "$WORK/repro.img"
-echo "  ok  EROFS 可复现 SHA256=$img_sha"
+echo "  ok  EROFS 可复现 SHA256=$img_sha (UUID=${img_uuid:-auto})"
 
 echo "==> 2/5 解包根文件系统树并检验首启纯净度与配置契约"
 mkdir -p "$WORK/root"
