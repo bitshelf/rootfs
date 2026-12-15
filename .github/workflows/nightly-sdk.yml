@@ -1,0 +1,84 @@
+name: Nightly SDK & DUT
+
+on:
+  schedule:
+    - cron: '0 19 * * *'
+  workflow_dispatch:
+    inputs:
+      run_dut_check:
+        description: '若配置了 DUT_HOST 与 DUT_SSH_KEY，执行真机回归检查'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-sdk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  nightly:
+    name: Nightly SDK build & optional DUT check
+    if: github.event_name == 'workflow_dispatch' || vars.ENABLE_NIGHTLY_SDK == 'true'
+    runs-on:
+      - self-hosted
+      - linux
+      - x64
+      - rk3588-sdk
+    timeout-minutes: 240
+    env:
+      SDK_ROOT: ${{ vars.SDK_ROOT }}
+      DUT_HOST: ${{ vars.DUT_HOST }}
+      DUT_USER: ${{ vars.DUT_USER }}
+      IN_RUN_DUT: ${{ inputs.run_dut_check }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Verify SDK & disk space
+        run: |
+          set -euo pipefail
+          [ -n "${SDK_ROOT:-}" ] && [ -d "$SDK_ROOT" ] || { echo "错误：未配置 SDK_ROOT" >&2; exit 1; }
+          df -h
+
+      - name: Build & verify SDK artifacts
+        run: |
+          set -euo pipefail
+          ./.tools/bin/just tools 2>/dev/null || just tools
+          ./.tools/bin/just builder
+          ./.tools/bin/just all LAB=1
+          ./.tools/bin/just check
+          ./.tools/bin/just check-accel
+          ./.tools/bin/just test
+          ./.tools/bin/just release-manifest LAB=1
+
+      - name: Run DUT verification over SSH (optional)
+        if: (inputs.run_dut_check == true || vars.ENABLE_NIGHTLY_SDK == 'true') && vars.DUT_HOST != ''
+        env:
+          DUT_SSH_KEY: ${{ secrets.DUT_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          key_file="$(mktemp)"
+          trap 'rm -f "$key_file"' EXIT
+          printf '%s\n' "$DUT_SSH_KEY" > "$key_file"
+          chmod 0600 "$key_file"
+          mkdir -p out/dut
+          ssh -i "$key_file" -o BatchMode=yes -o StrictHostKeyChecking=accept-new \
+            "${DUT_USER:-root}@${DUT_HOST}" "bash -s -- --mode=fit --expect-boot-rev=1 --check-desktop --json" \
+            < tests/dut/verify-target.sh > out/dut/verify-report.json
+          cat out/dut/verify-report.json
+
+      - name: Upload nightly verification artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nightly-sdk-reports
+          path: |
+            out/release/build-info.json
+            out/release/SHA256SUMS
+            out/release/licenses.tsv
+            out/dut/
+          if-no-files-found: ignore
+          retention-days: 14

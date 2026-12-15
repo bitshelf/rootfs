@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 安全漏洞私密报告
+    url: https://github.com/bitshelf/rootfs/security/advisories/new
+    about: 请勿在公开 Issue 披露安全漏洞详情，点击此处通过私密通道报告

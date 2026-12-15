@@ -1,0 +1,31 @@
+name: 问题反馈（Bug Report）
+description: 反馈构建失败、启动异常、硬件加速或文档问题
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题描述
+      description: 清晰描述实际现象与预期行为。
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 复现步骤
+      description: 列出执行的 just 配方、参数（LAB / BOOT_REV / UBOOT / ENABLE_CHROMIUM / ENABLE_ROBOT）及操作步骤。
+    validations:
+      required: true
+  - type: textarea
+    id: env
+    attributes:
+      label: 构建与运行环境（请先脱敏）
+      description: 请附带 /etc/os-release、uname -r、build-info.json（或 git commit），切勿粘贴内网地址、宿主机账号路径或板卡厂商私有凭据。
+      placeholder: |
+        - git commit:
+        - 宿主机系统:
+        - 内核版本 (uname -r):
+        - build-info.json / 错误日志片段:
+    validations:
+      required: true

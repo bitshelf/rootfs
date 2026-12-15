@@ -1,0 +1,244 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  detect-changes:
+    name: Detect changes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      builder: ${{ steps.diff.outputs.builder }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - id: diff
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" != "pull_request" ]; then
+            echo "builder=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if git diff --name-only HEAD^1 HEAD | grep -Eq '^(Containerfile|scripts/builder-entrypoint\.sh|Justfile|just/toolchain\.just|\.github/workflows/ci\.yml)$'; then
+            echo "builder=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "builder=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  lint:
+    name: Static lint & hygiene
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install lint tools (just, uv, ruff, actionlint, hadolint)
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.local/bin"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+          # just 1.45.0（与 Justfile 钉死版本一致）
+          curl -fsSL --retry 3 -o /tmp/just.tar.gz \
+            "https://github.com/casey/just/releases/download/1.45.0/just-1.45.0-x86_64-unknown-linux-musl.tar.gz"
+          echo "dc3f958aaf8c6506dd90426e9b03f86dd15e74a6467ee0e54929f750af3d9e49  /tmp/just.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/just.tar.gz -C "$HOME/.local/bin" just
+
+          # uv + ruff
+          curl -fsSL --retry 3 -o /tmp/uv-install.sh "https://astral.sh/uv/0.13.15/install.sh"
+          UV_INSTALL_DIR="$HOME/.local/bin" UV_NO_MODIFY_PATH=1 sh /tmp/uv-install.sh
+          "$HOME/.local/bin/uv" tool install ruff
+
+          # actionlint v1.7.12 & hadolint v2.16.1
+          curl -fsSL --retry 3 -o /tmp/actionlint.tar.gz \
+            "https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz"
+          tar -xzf /tmp/actionlint.tar.gz -C "$HOME/.local/bin" actionlint
+          curl -fsSL --retry 3 -o "$HOME/.local/bin/hadolint" \
+            "https://github.com/hadolint/hadolint/releases/download/v2.16.1/hadolint-linux-x86_64"
+          chmod 755 "$HOME/.local/bin/hadolint"
+
+      - name: Run just lint
+        env:
+          REQUIRE_SHELLCHECK: "1"
+          REQUIRE_RUFF: "1"
+          REQUIRE_ACTIONLINT: "1"
+        run: just lint
+
+      - name: Lint Containerfiles with hadolint
+        run: |
+          hadolint \
+            --ignore DL3008 \
+            --ignore DL3015 \
+            --ignore DL4006 \
+            --ignore SC2086 \
+            --ignore SC2046 \
+            Containerfile \
+            packages/accel/trial/Containerfile \
+            packages/robot/rkros/Containerfile
+
+  differential-shellcheck:
+    name: Differential ShellCheck
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - id: shellcheck
+        uses: redhat-plumbers-in-action/differential-shellcheck@v5
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          severity: warning
+
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.shellcheck.outputs.sarif != ''
+        with:
+          name: differential-shellcheck-sarif
+          path: ${{ steps.shellcheck.outputs.sarif }}
+          retention-days: 7
+
+  docs:
+    name: Docs link & anchor check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Run check-docs.py
+        run: python3 scripts/check-docs.py
+
+  unit-tests:
+    name: Python unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install host test dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            device-tree-compiler \
+            dpkg-dev \
+            u-boot-tools
+
+      - name: Run unittest suite
+        run: python3 -m unittest discover -s tests/unit -p 'test_*.py' -v
+
+  mkosi-config:
+    name: Validate mkosi v27.1 profiles
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/uv
+            ~/.local/share/uv
+          key: uv-mkosi-x86_64-${{ hashFiles('Justfile') }}
+
+      - name: Install uv & mkosi v27.1
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.local/bin"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          curl -fsSL --retry 3 -o /tmp/uv-install.sh "https://astral.sh/uv/0.13.15/install.sh"
+          UV_INSTALL_DIR="$HOME/.local/bin" UV_NO_MODIFY_PATH=1 sh /tmp/uv-install.sh
+          "$HOME/.local/bin/uv" python install 3.12.16
+          "$HOME/.local/bin/uv" tool install --python 3.12.16 --from "git+https://github.com/systemd/mkosi.git@v27.1" mkosi
+          "$HOME/.local/bin/mkosi" --version
+
+      - name: Check desktop, lab, and ci-smoke profiles
+        run: |
+          set -euo pipefail
+          default_summary="$(mkosi summary)"
+          printf '%s\n' "$default_summary"
+          grep -q 'linux-image-rk3588' <<<"$default_summary"
+          grep -q 'libmali-valhall-g610' <<<"$default_summary"
+          mkosi cat-config >/dev/null
+
+          mkosi --profile=lab summary >/dev/null
+
+          smoke_summary="$(mkosi --profile= --profile=ci-smoke summary)"
+          printf '%s\n' "$smoke_summary"
+          ! grep -q 'linux-image-rk3588' <<<"$smoke_summary"
+          ! grep -q 'libmali-valhall-g610' <<<"$smoke_summary"
+          grep -q 'PRAXOS_SKIP_DRACUT=1' <<<"$smoke_summary"
+
+  builder-container:
+    name: Build & smoke rootfs-builder container
+    needs: detect-changes
+    if: needs.detect-changes.outputs.builder == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install just 1.45.0
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.local/bin"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          curl -fsSL --retry 3 -o /tmp/just.tar.gz \
+            "https://github.com/casey/just/releases/download/1.45.0/just-1.45.0-x86_64-unknown-linux-musl.tar.gz"
+          echo "dc3f958aaf8c6506dd90426e9b03f86dd15e74a6467ee0e54929f750af3d9e49  /tmp/just.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/just.tar.gz -C "$HOME/.local/bin" just
+
+      - name: Build rootfs-builder:local from ubuntu:26.04
+        run: just builder BASE=ubuntu:26.04 APT_MIRROR=http://archive.ubuntu.com/ubuntu
+
+      - name: Smoke test builder entrypoint and tools under non-root UID
+        run: |
+          set -euo pipefail
+          docker run --rm --user "$(id -u):$(id -g)" rootfs-builder:local sh -c '
+            set -eu
+            id
+            nfpm --version
+            mkfs.erofs --version
+            dumpimage -V
+            fdtput -V
+          '
+
+  dependency-review:
+    name: Dependency review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/dependency-review-action@v4

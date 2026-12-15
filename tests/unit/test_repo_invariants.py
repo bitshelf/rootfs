@@ -59,7 +59,11 @@ class TestRepoInvariants(unittest.TestCase):
 
     def test_excluded_prefs_cover_core_banned_packages(self) -> None:
         def normalize(path: Path) -> str:
-            lines = [l.strip() for l in path.read_text(encoding="utf-8").splitlines() if l.strip() and not l.lstrip().startswith("#")]
+            lines = [
+                line.strip()
+                for line in path.read_text(encoding="utf-8").splitlines()
+                if line.strip() and not line.lstrip().startswith("#")
+            ]
             return "\n".join(lines)
 
         pref_text = normalize(REPO / "mkosi.extra/etc/apt/preferences.d/10-excluded.pref")

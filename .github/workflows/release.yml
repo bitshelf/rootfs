@@ -1,0 +1,156 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      lab:
+        description: '启用测试覆盖层 LAB=1'
+        type: boolean
+        default: false
+      enable_chromium:
+        description: '装入硬件解码 Chromium'
+        type: boolean
+        default: false
+      enable_robot:
+        description: '装入 ROS 2 Lyrical + rkros'
+        type: boolean
+        default: false
+      uboot:
+        description: 'U-Boot 类型 (stock 或 new)'
+        type: choice
+        options:
+          - stock
+          - new
+        default: stock
+      boot_rev:
+        description: 'FIT 修订号 (1 或 2)'
+        type: choice
+        options:
+          - '1'
+          - '2'
+        default: '1'
+      brand_name:
+        description: '写入 /etc/os-release 的品牌名'
+        type: string
+        default: PraxOS
+      publish_release:
+        description: '手动触发时是否同时创建 GitHub Release'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-release:
+    name: SDK build, verify, and publish
+    runs-on:
+      - self-hosted
+      - linux
+      - x64
+      - rk3588-sdk
+    timeout-minutes: 240
+    permissions:
+      contents: write
+    env:
+      SDK_ROOT: ${{ vars.SDK_ROOT }}
+      ROBOT_SDK_ROOT: ${{ vars.ROBOT_SDK_ROOT }}
+      CHROMIUM_SRC: ${{ vars.CHROMIUM_SRC }}
+      IN_LAB: ${{ inputs.lab }}
+      IN_CHROMIUM: ${{ inputs.enable_chromium }}
+      IN_ROBOT: ${{ inputs.enable_robot }}
+      IN_UBOOT: ${{ inputs.uboot }}
+      IN_BOOT_REV: ${{ inputs.boot_rev }}
+      IN_BRAND: ${{ inputs.brand_name }}
+      IN_PUBLISH: ${{ inputs.publish_release }}
+      EVENT_NAME: ${{ github.event_name }}
+      REF_TYPE: ${{ github.ref_type }}
+      REF_NAME: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Verify SDK runner environment and disk space
+        run: |
+          set -euo pipefail
+          [ -n "${SDK_ROOT:-}" ] && [ -d "$SDK_ROOT" ] || { echo "错误：请先配置仓库变量 SDK_ROOT" >&2; exit 1; }
+          avail_gb="$(df -BG --output=avail "$PWD" | tail -n1 | tr -dc '0-9')"
+          echo "Available disk: ${avail_gb} GiB"
+          [ "${avail_gb:-0}" -ge 30 ] || { echo "错误：构建磁盘可用空间不足 30 GiB" >&2; exit 1; }
+
+      - name: Bootstrap toolchain & builder container
+        run: |
+          set -euo pipefail
+          ./.tools/bin/just tools 2>/dev/null || just tools
+          ./.tools/bin/just builder
+
+      - name: Build full RK3588 images and verify
+        run: |
+          set -euo pipefail
+          lab_val=0; [ "${IN_LAB:-false}" = "true" ] && lab_val=1
+          chr_val=0; [ "${IN_CHROMIUM:-false}" = "true" ] && chr_val=1
+          rob_val=0; [ "${IN_ROBOT:-false}" = "true" ] && rob_val=1
+          uboot_val="${IN_UBOOT:-stock}"
+          rev_val="${IN_BOOT_REV:-1}"
+          export BRAND_NAME="${IN_BRAND:-PraxOS}"
+          export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
+
+          if [ "$uboot_val" = "new" ]; then
+            ./.tools/bin/just uboot-baseline
+            ./.tools/bin/just uboot
+            ./.tools/bin/just uboot-check
+          fi
+
+          ./.tools/bin/just all \
+            "LAB=$lab_val" \
+            "BOOT_REV=$rev_val" \
+            "UBOOT=$uboot_val" \
+            "ENABLE_CHROMIUM=$chr_val" \
+            "ENABLE_ROBOT=$rob_val"
+
+          ./.tools/bin/just check
+          ./.tools/bin/just test
+          ./.tools/bin/just release-manifest \
+            "LAB=$lab_val" \
+            "BOOT_REV=$rev_val" \
+            "UBOOT=$uboot_val" \
+            "ENABLE_CHROMIUM=$chr_val" \
+            "ENABLE_ROBOT=$rob_val"
+
+      - name: Upload release metadata & compliance artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-metadata-${{ github.run_id }}
+          path: |
+            out/release/build-info.json
+            out/release/SHA256SUMS
+            out/release/licenses.tsv
+            out/image/rootfs.manifest
+          retention-days: 30
+
+      - name: Publish GitHub Release
+        if: github.ref_type == 'tag' || inputs.publish_release == true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="$REF_NAME"
+          if [ "$REF_TYPE" != "tag" ]; then
+            tag="build-${GITHUB_RUN_NUMBER}-$(git rev-parse --short HEAD)"
+          fi
+          gh release create "$tag" \
+            --title "PraxOS $tag" \
+            --generate-notes \
+            out/release/build-info.json \
+            out/release/SHA256SUMS \
+            out/release/licenses.tsv \
+            out/image/rootfs.manifest
