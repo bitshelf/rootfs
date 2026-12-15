@@ -1,10 +1,4 @@
 # PraxOS（`rk3588` Ubuntu 26.04 LTS 声明式系统构建仓库）
-
-[![CI](https://github.com/bitshelf/rootfs/actions/workflows/ci.yml/badge.svg)](https://github.com/bitshelf/rootfs/actions/workflows/ci.yml)
-[![ARM64 Boot Smoke](https://github.com/bitshelf/rootfs/actions/workflows/smoke-arm64.yml/badge.svg)](https://github.com/bitshelf/rootfs/actions/workflows/smoke-arm64.yml)
-[![Release](https://github.com/bitshelf/rootfs/actions/workflows/release.yml/badge.svg)](https://github.com/bitshelf/rootfs/actions/workflows/release.yml)
-[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
-
 > **PraxOS** 取意“知行合一”——由 **Praxis**（践行 / 行）与 **Logos**（理性 / 知）组合而成。
 
 仓库基于 [`mkosi`](https://github.com/systemd/mkosi) 与 [`just`](https://github.com/casey/just) 取代传统脚本式根文件系统拼装，构建 **只读 EROFS 根文件系统 + `userdata` 分区整根 OverlayFS 持久化结构**，并输出 FIT 启动镜像与整机 `update.img` 烧录发布件。
