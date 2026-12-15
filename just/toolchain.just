@@ -77,11 +77,11 @@ builder *ARGS:
     #!/usr/bin/env bash
     set -euo pipefail
     . '{{justfile_directory()}}/scripts/lib.sh'
-    vars OFFLINE=0 BASE="$base_image" -- "$@"
+    vars OFFLINE=0 BASE="$base_image" APT_MIRROR="$apt_mirror" -- "$@"
     load_env
     if is_offline "$OFFLINE"; then offline; fi
     label=rootfs.builder.fingerprint
-    fingerprint="$({ cat "$REPO/Containerfile" "$REPO/scripts/builder-entrypoint.sh"; printf '%s\n' "$BASE" "$nfpm_version" "$nfpm_sha256"; } | sha256sum | cut -c1-16)"
+    fingerprint="$({ cat "$REPO/Containerfile" "$REPO/scripts/builder-entrypoint.sh"; printf '%s\n' "$BASE" "$APT_MIRROR" "$nfpm_version" "$nfpm_sha256"; } | sha256sum | cut -c1-16)"
     # 从 JSON 输出里取标签：docker 的 Go 模板语法用双花括号，会和 just 的插值冲突
     have="$(docker image inspect "$builder_image" 2>/dev/null |
         python3 -c 'import json, sys; print(json.load(sys.stdin)[0]["Config"].get("Labels", {}).get(sys.argv[1], ""))' "$label" || true)"
@@ -92,7 +92,7 @@ builder *ARGS:
     [ -z "$have" ] || echo "镜像指纹变了：$have → $fingerprint，重新构建"
     is_offline "$OFFLINE" && die "断网状态下不能构建镜像，先联网跑一次 just builder"
     args=(build --file "$REPO/Containerfile" --tag "$builder_image" --label "$label=$fingerprint"
-        --build-arg "BASE=$BASE"
+        --build-arg "BASE=$BASE" --build-arg "APT_MIRROR=$APT_MIRROR"
         --build-arg "NFPM_VERSION=$nfpm_version" --build-arg "NFPM_SHA256=$nfpm_sha256")
     # Docker 预定义的代理 build-arg：传给 RUN 步骤，但不写进镜像历史
     for v in HTTP_PROXY HTTPS_PROXY NO_PROXY ALL_PROXY http_proxy https_proxy no_proxy all_proxy; do

@@ -26,8 +26,9 @@ export sdk_root := env("SDK_ROOT", parent_directory(justfile_directory()))
 export robot_sdk_root := env("ROBOT_SDK_ROOT", "")
 export brand_name := env("BRAND_NAME", "PraxOS")
 export builder_image := "rootfs-builder:local"
-# 构建容器的底包。Containerfile 里 ARG BASE 的默认值与此相同，单独执行 docker build 时用得上。
-export base_image := "docker.m.daocloud.io/library/ubuntu:26.04"
+# 构建容器的底包与 APT 源。Containerfile 里 ARG BASE/APT_MIRROR 的默认值与此相同，CI 可通过环境变量覆盖。
+export base_image := env("BASE", "docker.m.daocloud.io/library/ubuntu:26.04")
+export apt_mirror := env("APT_MIRROR", "http://mirrors.tuna.tsinghua.edu.cn/ubuntu")
 export pypi_index := "https://pypi.tuna.tsinghua.edu.cn/simple"
 # image 配方产出的解包根文件系统树；licenses 从这里读 dpkg 的 status 和各包 copyright
 export image_tree := "out/image"
@@ -63,7 +64,7 @@ all *ARGS:
     done
     if [ "$ENABLE_ROBOT" = "1" ]; then
         echo "==> just robot-debs"
-        just in-container just robot-debs
+        just robot-debs
     fi
     echo "==> just sdk-prepare"
     just sdk-prepare

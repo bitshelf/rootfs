@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+if [ "${PRAXOS_SKIP_DRACUT:-0}" = "1" ]; then
+    echo "20-dracut: PRAXOS_SKIP_DRACUT=1，跳过 initramfs 生成（仅用于无 SDK CI 冒烟）"
+    exit 0
+fi
+
 # 在 mkosi 内置 depmod 之后用 dracut 生成带 overlayroot 与 userdata-prep 的 initramfs。
 kvers=(/lib/modules/*)
 if [ "${#kvers[@]}" -ne 1 ] || [ ! -d "${kvers[0]}" ]; then
