@@ -33,9 +33,9 @@ shared() {
     local f n=0
     local -a pkgs=()
     mapfile -t pkgs < <(mine)
-    for f in $(dpkg-query -L "${pkgs[@]}" | grep -E '^/(usr|etc)/'); do
+    while IFS= read -r f; do
         [ -d "$f" ] || [ "$(dpkg-query -S "$f" | wc -l)" -eq 1 ] || n=$((n + 1))
-    done
+    done < <(dpkg-query -L "${pkgs[@]}" | grep -E '^/(usr|etc)/')
     echo "$n"
 }
 

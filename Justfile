@@ -43,6 +43,7 @@ import 'just/accel.just'
 import 'just/compliance.just'
 import 'just/chromium.just'
 import 'just/robot.just'
+import 'just/test.just'
 
 # 什么都不带时列出配方，避免误跑第一个配方
 default:
