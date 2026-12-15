@@ -71,7 +71,7 @@ jobs:
           cat out/dut/verify-report.json
 
       - name: Upload nightly verification artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: always()
         with:
           name: nightly-sdk-reports

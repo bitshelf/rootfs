@@ -112,7 +112,7 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           severity: warning
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always() && steps.shellcheck.outputs.sarif != ''
         with:
           name: differential-shellcheck-sarif
