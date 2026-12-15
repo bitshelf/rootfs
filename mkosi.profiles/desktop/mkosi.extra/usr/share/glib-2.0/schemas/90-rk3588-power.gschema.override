@@ -1,0 +1,6 @@
+# 仅禁用 GNOME/GDM 空闲自动休眠，保留手动挂起与默认息屏/锁屏行为
+[org.gnome.settings-daemon.plugins.power]
+sleep-inactive-ac-type='nothing'
+sleep-inactive-ac-timeout=0
+sleep-inactive-battery-type='nothing'
+sleep-inactive-battery-timeout=0

@@ -181,6 +181,8 @@ check-image:
     check("/etc/shadow", lambda u, g: u == 0 and g != 0 and g != 1001, "0:shadow(!=0, !=1001)")
     if "gdm3" in names:
         check("/var/lib/gdm3", lambda u, g: u != 0 and u != 1001, "non-root and !=1001")
+        check("/usr/share/gdm/dconf/80-rk3588-power", lambda u, g: u == 0 and g == 0, "0:0")
+        check("/usr/share/glib-2.0/schemas/gschemas.compiled", lambda u, g: u == 0 and g == 0, "0:0")
     if "chromium" in names:
         check("/usr/lib/chromium-browser/chrome-sandbox", lambda u, g: u == 0 and g == 0, "0:0")
     PY
@@ -212,5 +214,31 @@ check-image:
 
     if awk '!/^[[:space:]]*(#|$)/ { if ($2 == "/") exit 1 }' "$root/etc/fstab"; then :; else
         die "/etc/fstab 不得包含 / 挂载条目"
+    fi
+
+    echo "==> 校验 GNOME/GDM 空闲自动休眠禁用策略"
+    logind_dropin="$root/etc/systemd/logind.conf.d/90-no-idle-suspend.conf"
+    [ -f "$logind_dropin" ] || die "缺少 logind 配置：$logind_dropin"
+    grep -q '^IdleAction=ignore$' "$logind_dropin" || die "$logind_dropin 缺少 IdleAction=ignore"
+    [ ! -e "$root/etc/systemd/sleep.conf.d/90-no-suspend.conf" ] || die "不应存在 sleep.conf.d 禁休眠配置（需保留手动挂起）"
+
+    if [ -d "$root/usr/share/gdm/dconf" ]; then
+        gdm_power="$root/usr/share/gdm/dconf/80-rk3588-power"
+        [ -f "$gdm_power" ] || die "缺少 GDM dconf 配置：$gdm_power"
+        grep -q "^sleep-inactive-ac-type='nothing'$" "$gdm_power" || die "$gdm_power 缺少 sleep-inactive-ac-type='nothing'"
+
+        schema_override="$root/usr/share/glib-2.0/schemas/90-rk3588-power.gschema.override"
+        [ -f "$schema_override" ] || die "缺少 GSettings override：$schema_override"
+
+        check_gsetting() {
+            local key="$1" want="$2" got
+            got="$(GSETTINGS_BACKEND=memory unshare -Ur chroot "$root" \
+                gsettings get org.gnome.settings-daemon.plugins.power "$key")"
+            [ "$got" = "$want" ] || die "GSettings $key 预期 $want，实际 $got"
+        }
+        check_gsetting sleep-inactive-ac-type "'nothing'"
+        check_gsetting sleep-inactive-ac-timeout "0"
+        check_gsetting sleep-inactive-battery-type "'nothing'"
+        check_gsetting sleep-inactive-battery-timeout "0"
     fi
     echo "check-image: ALL PASS"

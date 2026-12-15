@@ -27,3 +27,7 @@
 ## 7. Clean Separation of Optional Feature Stacks (`ENABLE_CHROMIUM`, `ENABLE_ROBOT`, `LAB`)
 - **Context**: Chromium (~210 MiB `.deb`) and ROS 2 Lyrical + `rkros` significantly expand image build time and rootfs footprint.
 - **Decision**: Gate them behind explicit flags (`LAB=0|1`, `ENABLE_CHROMIUM=0|1`, `ENABLE_ROBOT=0|1`) on `just image` / `just all` / `just rebuild` so the core desktop loop stays fast while full-featured builds remain a single command.
+
+## 8. Disable GNOME/GDM Idle Auto-Suspend Only (Retain Manual Suspend)
+- **Context**: `gdm.service` starts `gsd-power` via `gnome-session-basic-services.target` even on the login screen; with upstream defaults (`sleep-inactive-ac-type='suspend'`, `sleep-inactive-ac-timeout=900`), headless/serial-driven sessions enter S2R after 15 minutes because UART/SSH activity does not reset Mutter's idle timer, and UART is not a BL31 wakeup source.
+- **Decision**: Override only idle auto-suspend keys (`sleep-inactive-{ac,battery}-{type,timeout}`) via `mkosi.profiles/desktop/mkosi.extra/usr/share/glib-2.0/schemas/90-rk3588-power.gschema.override` (recompiled strictly in `18-gschemas.chroot`), `mkosi.profiles/desktop/mkosi.extra/usr/share/gdm/dconf/80-rk3588-power`, and `mkosi.extra/etc/systemd/logind.conf.d/90-no-idle-suspend.conf`. Do not disable system S2R (`sleep.conf.d` / target masking) or alter default screen blanking/locking so manual `systemctl suspend` and normal desktop display blanking remain available.

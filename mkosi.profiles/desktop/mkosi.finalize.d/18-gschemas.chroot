@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# mkosi 复制 mkosi.extra 不会触发 dpkg 的 glib-compile-schemas trigger，这里用 --strict 重编译
+if [ -d /usr/share/glib-2.0/schemas ] && command -v glib-compile-schemas >/dev/null 2>&1; then
+    glib-compile-schemas --strict /usr/share/glib-2.0/schemas
+fi
+
+# 构建期校验 /usr/share/gdm/dconf 语法（写临时文件并清理，不改动 /var/lib/gdm3 属主）
+if [ -d /usr/share/gdm/dconf ] && command -v dconf >/dev/null 2>&1; then
+    tmp_db="$(mktemp)"
+    trap 'rm -f "$tmp_db"' EXIT
+    dconf compile "$tmp_db" /usr/share/gdm/dconf
+fi
