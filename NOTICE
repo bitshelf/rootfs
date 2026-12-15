@@ -1,0 +1,12 @@
+PraxOS (rk3588 rootfs declarative build system)
+Copyright 2026 PraxOS Contributors
+
+本仓库（rootfs）内的声明式构建定义、打包规则、配置树、CI 工作流、测试与辅助脚本
+均采用 Apache License, Version 2.0（见 LICENSE）发布。
+
+第三方与上游组件许可边界说明：
+- 本仓库本身不包含厂商专有二进制、内核镜像或发行版软件包二进制产物。
+- 构建期从 Ubuntu 26.04 LTS（resolute）、ROS 2 及芯片 SDK 拉取或打包生成的软件包
+  （含专有用户态运行库与 GPL/LGPL 等开源组件），各自遵循其原始许可证条款。
+- 每次构建产出的逐包许可清单与可追溯元数据详见构建产物 `out/release/licenses.tsv`
+  与 `out/release/build-info.json`，合规核对流程见 `docs/COMPLIANCE.md`。
