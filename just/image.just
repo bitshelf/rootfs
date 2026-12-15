@@ -228,6 +228,8 @@ check-image:
         gdm_power="$root/usr/share/gdm/dconf/80-rk3588-power"
         [ -f "$gdm_power" ] || die "缺少 GDM dconf 配置：$gdm_power"
         grep -q "^sleep-inactive-ac-type='nothing'$" "$gdm_power" || die "$gdm_power 缺少 sleep-inactive-ac-type='nothing'"
+        grep -q '^idle-dim=false$' "$gdm_power" || die "$gdm_power 缺少 idle-dim=false"
+        grep -q '^idle-delay=uint32 0$' "$gdm_power" || die "$gdm_power 缺少 idle-delay=uint32 0"
 
         schema_override="$root/usr/share/glib-2.0/schemas/90-rk3588-power.gschema.override"
         [ -f "$schema_override" ] || die "缺少 GSettings override：$schema_override"
@@ -244,9 +246,10 @@ check-image:
         check_gsetting org.gnome.settings-daemon.plugins.power sleep-inactive-ac-timeout "0"
         check_gsetting org.gnome.settings-daemon.plugins.power sleep-inactive-battery-type "'nothing'"
         check_gsetting org.gnome.settings-daemon.plugins.power sleep-inactive-battery-timeout "0"
+        check_gsetting org.gnome.settings-daemon.plugins.power idle-dim "false"
         check_gsetting org.gnome.desktop.screensaver lock-enabled "false"
         check_gsetting org.gnome.desktop.screensaver ubuntu-lock-on-suspend "false"
         check_gsetting org.gnome.desktop.lockdown disable-lock-screen "true"
-        check_gsetting org.gnome.desktop.session idle-delay "uint32 300"
+        check_gsetting org.gnome.desktop.session idle-delay "uint32 0"
     fi
     echo "check-image: ALL PASS"

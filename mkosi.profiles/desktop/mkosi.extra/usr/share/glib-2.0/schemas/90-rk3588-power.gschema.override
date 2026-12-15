@@ -1,6 +1,7 @@
-# 仅禁用 GNOME/GDM 空闲自动休眠，保留手动挂起与默认息屏行为（锁屏禁用策略见 90-rk3588-screenlock.gschema.override）
+# 禁用 GNOME/GDM 空闲自动休眠与空闲降亮度，保留手动挂起（锁屏与息屏策略见 90-rk3588-screenlock.gschema.override）
 [org.gnome.settings-daemon.plugins.power]
 sleep-inactive-ac-type='nothing'
 sleep-inactive-ac-timeout=0
 sleep-inactive-battery-type='nothing'
 sleep-inactive-battery-timeout=0
+idle-dim=false

@@ -1,6 +1,10 @@
-# 仅禁用 GDM 登录界面空闲自动休眠（位于 00-upstream-settings 与 90-debian-settings 之间）
+# 禁用 GDM 登录界面空闲自动休眠、降亮度与自动息屏（位于 00-upstream-settings 与 90-debian-settings 之间）
 [org/gnome/settings-daemon/plugins/power]
 sleep-inactive-ac-type='nothing'
 sleep-inactive-ac-timeout=0
 sleep-inactive-battery-type='nothing'
 sleep-inactive-battery-timeout=0
+idle-dim=false
+
+[org/gnome/desktop/session]
+idle-delay=uint32 0
