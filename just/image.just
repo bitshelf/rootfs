@@ -182,6 +182,8 @@ check-image:
     if "gdm3" in names:
         check("/var/lib/gdm3", lambda u, g: u != 0 and u != 1001, "non-root and !=1001")
         check("/usr/share/gdm/dconf/80-rk3588-power", lambda u, g: u == 0 and g == 0, "0:0")
+        check("/usr/share/glib-2.0/schemas/90-rk3588-power.gschema.override", lambda u, g: u == 0 and g == 0, "0:0")
+        check("/usr/share/glib-2.0/schemas/90-rk3588-screenlock.gschema.override", lambda u, g: u == 0 and g == 0, "0:0")
         check("/usr/share/glib-2.0/schemas/gschemas.compiled", lambda u, g: u == 0 and g == 0, "0:0")
     if "chromium" in names:
         check("/usr/lib/chromium-browser/chrome-sandbox", lambda u, g: u == 0 and g == 0, "0:0")
@@ -229,16 +231,22 @@ check-image:
 
         schema_override="$root/usr/share/glib-2.0/schemas/90-rk3588-power.gschema.override"
         [ -f "$schema_override" ] || die "缺少 GSettings override：$schema_override"
+        lock_override="$root/usr/share/glib-2.0/schemas/90-rk3588-screenlock.gschema.override"
+        [ -f "$lock_override" ] || die "缺少 GSettings override：$lock_override"
 
         check_gsetting() {
-            local key="$1" want="$2" got
+            local schema="$1" key="$2" want="$3" got
             got="$(GSETTINGS_BACKEND=memory unshare -Ur chroot "$root" \
-                gsettings get org.gnome.settings-daemon.plugins.power "$key")"
-            [ "$got" = "$want" ] || die "GSettings $key 预期 $want，实际 $got"
+                gsettings get "$schema" "$key")"
+            [ "$got" = "$want" ] || die "GSettings $schema $key 预期 $want，实际 $got"
         }
-        check_gsetting sleep-inactive-ac-type "'nothing'"
-        check_gsetting sleep-inactive-ac-timeout "0"
-        check_gsetting sleep-inactive-battery-type "'nothing'"
-        check_gsetting sleep-inactive-battery-timeout "0"
+        check_gsetting org.gnome.settings-daemon.plugins.power sleep-inactive-ac-type "'nothing'"
+        check_gsetting org.gnome.settings-daemon.plugins.power sleep-inactive-ac-timeout "0"
+        check_gsetting org.gnome.settings-daemon.plugins.power sleep-inactive-battery-type "'nothing'"
+        check_gsetting org.gnome.settings-daemon.plugins.power sleep-inactive-battery-timeout "0"
+        check_gsetting org.gnome.desktop.screensaver lock-enabled "false"
+        check_gsetting org.gnome.desktop.screensaver ubuntu-lock-on-suspend "false"
+        check_gsetting org.gnome.desktop.lockdown disable-lock-screen "true"
+        check_gsetting org.gnome.desktop.session idle-delay "uint32 300"
     fi
     echo "check-image: ALL PASS"

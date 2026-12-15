@@ -1,0 +1,7 @@
+# 禁用 GNOME 自动锁屏、休眠唤醒锁屏与手动锁屏，保留默认息屏省电行为
+[org.gnome.desktop.screensaver]
+lock-enabled=false
+ubuntu-lock-on-suspend=false
+
+[org.gnome.desktop.lockdown]
+disable-lock-screen=true
