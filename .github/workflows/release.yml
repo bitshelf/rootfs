@@ -81,7 +81,10 @@ jobs:
       - name: Verify SDK runner environment and disk space
         run: |
           set -euo pipefail
-          [ -n "${SDK_ROOT:-}" ] && [ -d "$SDK_ROOT" ] || { echo "错误：请先配置仓库变量 SDK_ROOT" >&2; exit 1; }
+          if [ -z "${SDK_ROOT:-}" ] || [ ! -d "$SDK_ROOT" ]; then
+            echo "错误：请先配置仓库变量 SDK_ROOT" >&2
+            exit 1
+          fi
           avail_gb="$(df -BG --output=avail "$PWD" | tail -n1 | tr -dc '0-9')"
           echo "Available disk: ${avail_gb} GiB"
           [ "${avail_gb:-0}" -ge 30 ] || { echo "错误：构建磁盘可用空间不足 30 GiB" >&2; exit 1; }
@@ -101,7 +104,8 @@ jobs:
           uboot_val="${IN_UBOOT:-stock}"
           rev_val="${IN_BOOT_REV:-1}"
           export BRAND_NAME="${IN_BRAND:-PraxOS}"
-          export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
+          SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
+          export SOURCE_DATE_EPOCH
 
           if [ "$uboot_val" = "new" ]; then
             ./.tools/bin/just uboot-baseline

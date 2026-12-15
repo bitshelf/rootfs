@@ -40,7 +40,10 @@ jobs:
       - name: Verify SDK & disk space
         run: |
           set -euo pipefail
-          [ -n "${SDK_ROOT:-}" ] && [ -d "$SDK_ROOT" ] || { echo "错误：未配置 SDK_ROOT" >&2; exit 1; }
+          if [ -z "${SDK_ROOT:-}" ] || [ ! -d "$SDK_ROOT" ]; then
+            echo "错误：未配置 SDK_ROOT" >&2
+            exit 1
+          fi
           df -h
 
       - name: Build & verify SDK artifacts

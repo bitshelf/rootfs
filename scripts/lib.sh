@@ -42,6 +42,7 @@ env_get() {
 # 读 SDK 的 output/final.env 里的一个键，给别的配方当板级事实用。
 # 键不存在就报错退出：空值不该被当成事实继续往下传。
 sdk_env() {
+    # shellcheck disable=SC2154
     env_get "$sdk_root/output/final.env" "$1" || die "SDK 的 output/final.env 里没有键 '$1'"
 }
 
@@ -49,6 +50,7 @@ sdk_env() {
 # 因为 curl、apt、uv 各自认的写法不一样。
 load_env() {
     local kv n up lo v
+    # shellcheck disable=SC2163
     while IFS= read -r kv; do export -- "$kv"; done < <(env_pairs "$REPO/.env" 2>/dev/null)
     for n in http https no all; do
         up="${n^^}_PROXY"; lo="${n}_proxy"
@@ -81,6 +83,7 @@ vars() {
         name="${1%%=*}"
         declared+="$name "
         printf -v "$name" '%s' "${!name:-${1#*=}}"
+        # shellcheck disable=SC2163
         export "$name"
         shift
     done
@@ -96,6 +99,7 @@ vars() {
             *) die "配方不认识变量 '$name'" ;;
         esac
         printf -v "$name" '%s' "${kv#*=}"
+        # shellcheck disable=SC2163
         export "$name"
     done
     return 0
@@ -106,7 +110,9 @@ vars() {
 toolchain_env() {
     export UV_PYTHON_INSTALL_DIR="$TOOLS/python" UV_CACHE_DIR="$TOOLS/uv-cache"
     export UV_TOOL_DIR="$TOOLS/venv" UV_TOOL_BIN_DIR="$TOOLS/bin"
+    # shellcheck disable=SC2154
     export UV_PYTHON_INSTALL_BIN=0 UV_DEFAULT_INDEX="$pypi_index"
+    # shellcheck disable=SC2154
     if [ -n "$python_mirror" ]; then export UV_PYTHON_INSTALL_MIRROR="$python_mirror"; fi
     return 0
 }

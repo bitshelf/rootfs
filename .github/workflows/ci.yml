@@ -181,6 +181,7 @@ jobs:
       - name: Check desktop, lab, and ci-smoke profiles
         run: |
           set -euo pipefail
+          mkdir -p mkosi.packages out/image
           default_summary="$(mkosi summary)"
           printf '%s\n' "$default_summary"
           grep -q 'linux-image-rk3588' <<<"$default_summary"
@@ -191,8 +192,8 @@ jobs:
 
           smoke_summary="$(mkosi --profile= --profile=ci-smoke summary)"
           printf '%s\n' "$smoke_summary"
-          ! grep -q 'linux-image-rk3588' <<<"$smoke_summary"
-          ! grep -q 'libmali-valhall-g610' <<<"$smoke_summary"
+          if grep -q 'linux-image-rk3588' <<<"$smoke_summary"; then exit 1; fi
+          if grep -q 'libmali-valhall-g610' <<<"$smoke_summary"; then exit 1; fi
           grep -q 'PRAXOS_SKIP_DRACUT=1' <<<"$smoke_summary"
 
   builder-container:

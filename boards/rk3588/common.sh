@@ -4,6 +4,7 @@
 # output/final.env、kernel/include/config/kernel.release、芯片目录下的 parameter.txt。
 # 仓库里的其他文件一律不写这些名字，换 SDK 只改 SDK_ROOT。调用方先引入 scripts/lib.sh（REPO、sdk_root、die）。
 
+# shellcheck disable=SC2154
 final_env="$sdk_root/output/final.env"
 
 # final.env 里有这个键就取它的值，没有用默认值：不是每份 SDK 的 final.env 都导出全部键
@@ -146,6 +147,7 @@ board_cmdline() {
 # 镜像树里的 initrd。mkosi 的目录产物可能直接是 out/image/，也可能多一层 <ImageId>/，两处都找。
 image_initrd() {
 	local c
+	# shellcheck disable=SC2154
 	for c in "$image_tree/boot" "$image_tree"/*/boot; do
 		[ -s "$c/initrd.img-$1" ] && { printf '%s\n' "$c/initrd.img-$1"; return 0; }
 	done

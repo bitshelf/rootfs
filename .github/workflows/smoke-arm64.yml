@@ -103,7 +103,7 @@ jobs:
       - name: Build ci-smoke rootfs tar
         run: |
           set -euo pipefail
-          mkdir -p out/image out/release
+          mkdir -p mkosi.packages out/image out/release
           MKOSI_BIN="$(command -v mkosi)"
           sudo "$MKOSI_BIN" --profile= --profile=ci-smoke --force build
           sudo chown -R "$(id -u):$(id -g)" out/image

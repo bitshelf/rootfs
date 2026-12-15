@@ -12,7 +12,7 @@ python3 -m py_compile "${PY_FILES[@]}"
 echo "py_compile: ${#PY_FILES[@]} 个 Python 文件语法编译通过"
 
 if command -v ruff >/dev/null 2>&1; then
-    ruff check "${PY_FILES[@]}"
+    ruff check --no-cache --select E4,E7,E9,F "${PY_FILES[@]}"
     echo "ruff: ${#PY_FILES[@]} 个 Python 文件静态检查通过"
 else
     if [ "${REQUIRE_RUFF:-0}" = "1" ]; then
