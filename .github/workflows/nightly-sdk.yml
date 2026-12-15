@@ -33,7 +33,7 @@ jobs:
       DUT_USER: ${{ vars.DUT_USER }}
       IN_RUN_DUT: ${{ inputs.run_dut_check }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
