@@ -1,16 +1,19 @@
-# Roadmap
+# 路线图（Roadmap）
 
-## Completed in Current Milestone
-- Reproducible `mkosi v27.1` Ubuntu 26.04 (`resolute`) arm64 GNOME desktop pipeline inside a rootless/UID-mapped `rootfs-builder:local` container.
-- Immutable EROFS (`lz4`) rootfs + `49userdata-prep` + `overlayroot`/`70overlayfs` full-root writable overlay on `userdata`.
-- Automated hardware acceleration packaging (`libmali-valhall-g610`, `librockchip-mpp1`, `librga2`, `librknnrt2`, `libv4l-rkmpp1`) with automated clean-room `gnome-core` + Mesa upgrade verification (`just check-accel`).
-- Kernel `.deb`, 128 MiB FIT `boot-r<REV>.img` (`fdt`, `kernel`, `ramdisk`, `resource`), `userdata` `extlinux` override kit, single-partition U-Boot `bootflow` patch + baseline reproducibility check, `oem`/`userdata`/`update.img` packing, and per-package license reporting.
-- `x86_64` cross-compiled Chromium arm64 `.deb` with V4L2/RKMPP hardware video decoding support (`ENABLE_CHROMIUM=1`).
-- Ubuntu 26.04 (`resolute`) ROS 2 Lyrical + `rkros` hardware acceleration `.deb`s (`ENABLE_ROBOT=1`).
+## 当前已完成里程碑
 
-## Next / Future Enhancements
-1. **Desktop Session & Power Tuning**: Add automated GNOME Wayland initial-setup / first-boot user onboarding or kiosk/OEM customization hooks in `mkosi.profiles/`.
-2. **Server / Headless Profile**: Populate `mkosi.profiles/server/` reusing the shared `10-kernel.conf`, `49userdata-prep`, and NPU/MPP runtime stack without GNOME display dependencies.
-3. **A/B or OTA Atomic Update**: Integrate `systemd-sysupdate` or RAUC/SWUpdate workflows against dual `boot`/`rootfs` slots while retaining `userdata` persistence.
-4. **Full CI Automation**: Wire `just tools`, `just builder`, `just all`, `just check`, and automated DUT board regression into CI runners.
-5. **Expanded NPU & Camera Pipelines**: Package RKNN model zoo examples and ISP (`rkaiq_3A_server`) tuning integration as optional modular feature `.deb`s.
+- **可复现声明式桌面构建闭环**：基于 `mkosi v27.1`、根容器 `Format=tar` + `mkfs.erofs --tar=f` 在隔离容器 `rootfs-builder:local` 中稳定产出 Ubuntu 26.04（`resolute`, arm64）GNOME 桌面系统。
+- **不可变根与安全持久化**：LZ4 EROFS 只读根 + `49userdata-prep`（防误格式化校验与自动扩容）+ `overlayroot`/`70overlayfs` 整根读写叠加层。
+- **完整硬件加速与扩展栈**：Mali G610（与 Mesa 无冲突共存且经 `just check-accel` 自动升级验证）、MPP、RGA、RKNN2、`libv4l-rkmpp1`、硬件解码 Chromium（`ENABLE_CHROMIUM=1`）以及 ROS 2 Lyrical + `rkros`（`ENABLE_ROBOT=1`）。
+- **启动链优化与真机实测闭环**：128 MiB FIT `boot-r<REV>.img`、`userdata` `extlinux` 调试覆盖、U-Boot 单分区 `bootflow` 扫描补丁（冷启动 **25.45s → 17.91s，-29.6%**）与整包 `update.img` 打包。
+- **测试、全中文文档与三层 CI/CD 自动化**：`Apache-2.0` + `NOTICE`、防泄漏/ShellCheck/Python/配置门禁、纯标准库文档断链校验、`tests/unit/` 单元测试、ARM64 `systemd-nspawn` 启动冒烟、RK3588 Checkbox 分域真机验收、`build-info.json`/`SHA256SUMS` 溯源清单及 GitHub Actions 全流水线。
+
+---
+
+## 后续演进方向
+
+1. **Server / Headless 无桌面形态**：填充 `mkosi.profiles/server/`，复用公共内核、OverlayFS 与 NPU/MPP 运行时栈，面向边缘计算与工业网关场景去除 GNOME 依赖。
+2. **A/B 双槽与原子 OTA 升级**：结合双 `boot` / `rootfs` 分区与 `systemd-sysupdate` / RAUC，实现断电可回退的原子固件升级并保留 `userdata` 持久化状态。
+3. **OEM / 首次开机引导与终端桌面定制**：在 `mkosi.profiles/` 扩展面向商用设备的桌面首次引导、显示输出预设与自动部署钩子。
+4. **扩展 NPU 与相机 ISP 管线**：将 RKNN Model Zoo 示例与 `rkaiq_3A_server` ISP 调优服务封装为可按需组合的模块化 `.deb`。
+5. **自托管硬件在环（HIL）回归集群化**：将 RK3588 上电继电器、串口日志抓取与 `just test-dut --json` 接入实验室 `self-hosted` runner，形成每夜全自动真机回归看板。
