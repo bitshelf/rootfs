@@ -46,7 +46,7 @@ jobs:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
@@ -67,7 +67,7 @@ jobs:
             zstd
           sudo systemctl start systemd-machined
 
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: |
             ~/.cache/uv
@@ -117,6 +117,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo env \
+            GITHUB_ACTIONS="${GITHUB_ACTIONS:-}" \
             GITHUB_STEP_SUMMARY="$GITHUB_STEP_SUMMARY" \
             LICENSES_OUT="$PWD/out/release/licenses.tsv" \
             tests/ci/boot-check.sh \
@@ -125,7 +126,7 @@ jobs:
             out/image/rootfs.manifest
 
       - name: Upload compliance manifest & package list
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: always()
         with:
           name: ci-smoke-compliance

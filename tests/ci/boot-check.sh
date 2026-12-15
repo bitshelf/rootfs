@@ -20,6 +20,9 @@ WORK="$(mktemp -d /var/tmp/praxos-boot-check.XXXXXX)"
 
 fail() {
     echo "FAIL: $*" >&2
+    if [ -n "${GITHUB_ACTIONS:-}" ]; then
+        echo "::error::boot-check: $*"
+    fi
     exit 1
 }
 
@@ -124,10 +127,17 @@ LinkLocalAddressing=no
 IPv6AcceptRA=no
 EOF
 
+cat > "$WORK/netplan-container.conf" <<'EOF'
+[Unit]
+ConditionVirtualization=!container
+EOF
+
 start_ts="$(date +%s)"
 systemd-run --quiet --collect --unit="$MACHINE" \
     systemd-nspawn --quiet --directory="$WORK/root" --machine="$MACHINE" --boot \
-    --network-veth --bind-ro="$WORK/host0.network:/run/systemd/network/10-host0.network"
+    --network-veth \
+    --bind-ro="$WORK/host0.network:/run/systemd/network/10-host0.network" \
+    --bind-ro="$WORK/netplan-container.conf:/run/systemd/system/netplan-configure.service.d/10-nspawn.conf"
 
 i=0
 until ip link show "$VETH" >/dev/null 2>&1; do
@@ -153,19 +163,24 @@ boot_secs="$(( $(date +%s) - start_ts ))"
 echo "  system state: ${state:-no-answer} (${boot_secs}s)"
 if [ "$state" != "running" ]; then
     systemctl -M "$MACHINE" list-jobs --no-pager || true
+    failed_units="$(systemctl -M "$MACHINE" list-units --failed --plain --no-legend | awk '{print $1}' | paste -sd, -)"
     while IFS= read -r unit; do
         [ -n "$unit" ] && systemctl -M "$MACHINE" status "$unit" --no-pager --full --lines=30 || true
     done < <(systemctl -M "$MACHINE" list-units --failed --plain --no-legend | awk '{print $1}')
-    fail "systemd 状态为 '${state:-no-answer}'，预期 running"
+    systemd-run -M "$MACHINE" --quiet --wait --pipe journalctl -b --no-pager -n 40 >&2 || true
+    fail "systemd 状态为 '${state:-no-answer}'，失败单元：${failed_units:-none}"
 fi
 
 echo "==> 5/5 校验首启服务、命令执行与 logind 登录会话"
 systemd-run -M "$MACHINE" --quiet --wait /bin/sh -c 'ls /etc/ssh/ssh_host_*_key >/dev/null' \
-    || fail "bsp-ssh-keygen.service 未在首启生成 SSH 主机密钥"
-for svc in ssh.service NetworkManager.service; do
-    svc_state="$(systemctl -M "$MACHINE" is-active "$svc" 2>/dev/null || true)"
-    [ "$svc_state" = "active" ] || fail "$svc 状态为 ${svc_state:-unknown}，预期 active"
-done
+    || fail "未在首启生成 SSH 主机密钥"
+nm_state="$(systemctl -M "$MACHINE" is-active NetworkManager.service 2>/dev/null || true)"
+[ "$nm_state" = "active" ] || fail "NetworkManager.service 状态为 ${nm_state:-unknown}，预期 active"
+ssh_svc_state="$(systemctl -M "$MACHINE" is-active ssh.service 2>/dev/null || true)"
+ssh_sock_state="$(systemctl -M "$MACHINE" is-active ssh.socket 2>/dev/null || true)"
+if [ "$ssh_svc_state" != "active" ] && [ "$ssh_sock_state" != "active" ]; then
+    fail "ssh.service (${ssh_svc_state:-unknown}) 与 ssh.socket (${ssh_sock_state:-unknown}) 均未 active"
+fi
 systemd-run -M "$MACHINE" --quiet --wait /usr/bin/true || fail "systemd-run -M 执行命令失败"
 
 # shellcheck disable=SC2016
